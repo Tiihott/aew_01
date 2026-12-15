@@ -47,7 +47,7 @@
                     <name>${project.groupId}-${project.artifactId}</name>
                     <version>${project.version}</version>
                     <release>${env.BUILD_ID}</release>
-                    <license>Proprietary</license>
+                    <license>AGPL-3.0-or-later</license>
                     <distribution>teragrep Log Management Suite</distribution>
                     <vendor>https://teragrep.com/</vendor>
                     <packager>teragrep &lt;servicedesk@teragrep.com&gt;</packager>
