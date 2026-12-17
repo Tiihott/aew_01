@@ -22,5 +22,8 @@ jobs:
           java-version: 25
           distribution: 'adopt'
 
+      - name: enable podman
+        run: systemctl --user start podman.socket
+
       - name: Run CI
         run: mvn -Dsha1= --batch-mode clean verify
