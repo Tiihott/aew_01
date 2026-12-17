@@ -66,6 +66,7 @@ import org.testcontainers.utility.MountableFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 
 public class IntegrationDeferredTest {
@@ -99,7 +100,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqp() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -155,19 +156,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/2", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 2) {
+        while (receivedPayloads.size() < 2) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/2",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -196,7 +192,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqpSingleMediumBatch() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -248,19 +244,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/1000", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 1000) {
+        while (receivedPayloads.size() < 1000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/1000",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -292,7 +283,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqpMultipleMediumBatches() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -347,19 +338,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/10000", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 10000) {
+        while (receivedPayloads.size() < 10000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/10000",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -387,7 +373,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqp100x100Batches() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -442,19 +428,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/10000", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 10000) {
+        while (receivedPayloads.size() < 10000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/10000",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -482,7 +463,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqp100x1000Batches() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -537,19 +518,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/100000", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 100000) {
+        while (receivedPayloads.size() < 100000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/100000",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -577,7 +553,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqpSingleLargeBatch() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -629,19 +605,14 @@ public class IntegrationDeferredTest {
             LOGGER.info("Waiting for events to be processed by AmqpClient... <{}>/10000", amqpMeter.getCount());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 10000) {
+        while (receivedPayloads.size() < 10000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/10000",
                             receivedPayloads.size()
                     );
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();
@@ -673,7 +644,7 @@ public class IntegrationDeferredTest {
     @Test
     void testDeferredRelpAndAmqpSingleVeryLargeBatch() {
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -728,20 +699,15 @@ public class IntegrationDeferredTest {
             LOGGER.info("relpBatch.verifyTransactionAll(): <{}>", relpBatch.verifyTransactionAll());
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
-        while (receivedPayloads.size() != 0 && receivedPayloads.size() < 100000) {
+        while (receivedPayloads.size() < 100000) {
             LOGGER
                     .info(
                             "Waiting for async consumer client to receive the events for assertions... <{}>/100000",
                             receivedPayloads.size()
                     );
             LOGGER.info("relpBatch.verifyTransactionAll(): <{}>", relpBatch.verifyTransactionAll());
-            Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
         }
-        LOGGER
-                .info(
-                        "All messages processed by producer client, waiting additional 30 seconds for async consumer client to receive any leftover events for assertions..."
-                );
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30000));
         // Close all clients and processing
         consumer.close();
         relpServer.close();

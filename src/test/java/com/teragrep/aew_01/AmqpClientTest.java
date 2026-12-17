@@ -63,6 +63,8 @@ import org.testcontainers.utility.MountableFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 final class AmqpClientTest {
 
@@ -96,7 +98,7 @@ final class AmqpClientTest {
     void testAddEvent() {
 
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -119,8 +121,10 @@ final class AmqpClientTest {
         for (EventData eventData : allEvents) {
             client.addEvents(eventData);
         }
-        // Wait and .close() for the AmqpClient client to flush any remaining batches
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(10 * 1000));
+        while (receivedPayloads.isEmpty()) {
+            LOGGER.info("Waiting for async consumer client to receive the events for assertions... <{}>/1", 0);
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
+        }
         Assertions.assertEquals(1, receivedPayloads.size());
         Assertions.assertTrue(receivedPayloads.contains("Test message one"));
         Assertions.assertEquals(1, amqpMeter.getCount());
@@ -132,7 +136,7 @@ final class AmqpClientTest {
     void testAddEvents1000() {
 
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -164,8 +168,14 @@ final class AmqpClientTest {
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
 
-        // Waiting additional 30 seconds for async consumer client to receive the events for assertions...
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(10 * 1000));
+        while (receivedPayloads.size() < 1000) {
+            LOGGER
+                    .info(
+                            "Waiting for async consumer client to receive the events for assertions... <{}>/1000",
+                            receivedPayloads.size()
+                    );
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
+        }
 
         Assertions.assertEquals(1000, amqpMeter.getCount());
         Assertions.assertEquals(1000, expectedEvents.size());
@@ -187,7 +197,7 @@ final class AmqpClientTest {
     void testAddEvents100000() {
 
         // Create async consumer that listens for all incoming messages to EventHub.
-        final List<String> receivedPayloads = new ArrayList<>();
+        final Set<String> receivedPayloads = ConcurrentHashMap.newKeySet();
         EventHubConsumerAsyncClient consumer = new EventHubClientBuilder()
                 .connectionString(eventHubs.getConnectionString())
                 .fullyQualifiedNamespace("emulatorNs1")
@@ -219,8 +229,14 @@ final class AmqpClientTest {
             Assertions.assertDoesNotThrow(() -> Thread.sleep(1000));
         }
 
-        // Waiting additional 30 seconds for async consumer client to receive the events for assertions...
-        Assertions.assertDoesNotThrow(() -> Thread.sleep(30 * 1000));
+        while (receivedPayloads.size() < 100000) {
+            LOGGER
+                    .info(
+                            "Waiting for async consumer client to receive the events for assertions... <{}>/100000",
+                            receivedPayloads.size()
+                    );
+            Assertions.assertDoesNotThrow(() -> Thread.sleep(100));
+        }
 
         Assertions.assertEquals(100000, amqpMeter.getCount());
         Assertions.assertEquals(100000, expectedEvents.size());
